@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text Insight</title>
+<style>
+:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+body { margin: 0; background: #101827; color: #e8eef8; }
+main { max-width: 900px; margin: 0 auto; padding: 2rem 1rem; }
+h1 { margin-bottom: .25rem; } p { line-height: 1.5; color: #b6c5db; }
+textarea { box-sizing: border-box; width: 100%; min-height: 18rem; padding: 1rem; resize: vertical; border: 1px solid #60728c; border-radius: .75rem; background: #1b2940; color: #fff; font: inherit; line-height: 1.5; }
+textarea:focus-visible, button:focus-visible { outline: 3px solid #79d4cf; outline-offset: 3px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .75rem; margin: 1rem 0; }
+.stat { padding: 1rem; border: 1px solid #40516a; border-radius: .75rem; background: #1b2940; }
+.stat strong { display: block; font-size: 1.7rem; color: #79d4cf; } .stat span { color: #cbd7e7; }
+button { background: #79d4cf; color: #10262a; border: 0; border-radius: .5rem; padding: .65rem 1rem; font: inherit; font-weight: 700; cursor: pointer; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; } #status { min-height: 1.5em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Text Insight</h1>
+<p>Get a quick overview of your text. Everything stays in this browser; nothing is uploaded or saved.</p>
+<label for="input">Your text</label>
+<textarea id="input" placeholder="Type or paste text here..." autofocus></textarea>
+<div class="actions"><button id="sample" type="button">Try an example</button><button id="clear" type="button">Clear</button><span id="status" aria-live="polite"></span></div>
+<section class="stats" aria-label="Text statistics" aria-live="polite">
+<div class="stat"><strong id="words">0</strong>Words</div>
+<div class="stat"><strong id="characters">0</strong>Characters</div>
+<div class="stat"><strong id="sentences">0</strong>Sentences</div>
+<div class="stat"><strong id="paragraphs">0</strong>Paragraphs</div>
+<div class="stat"><strong id="reading">0 min</strong>Reading time</div>
+</section>
+<p>Words are whitespace-separated. Reading time assumes 200 words per minute. Counts are estimates.</p>
+</main>
+<script>
+const input = document.getElementById('input');
+const ids = ['words', 'characters', 'sentences', 'paragraphs', 'reading'];
+function analyze(text) {
+    const trimmed = text.trim();
+    const words = trimmed ? trimmed.split(/\s+/u).length : 0;
+    const characters = Array.from(text).length;
+    const sentences = trimmed ? trimmed.split(/[.!?]+(?:\s+|$)/u).filter(part => part.trim()).length : 0;
+    const paragraphs = trimmed ? trimmed.split(/\n\s*\n/u).filter(part => part.trim()).length : 0;
+    return [words, characters, sentences, paragraphs, words ? Math.ceil(words / 200) + ' min' : '0 min'];
+}
+function update() {
+    analyze(input.value).forEach((value, index) => { document.getElementById(ids[index]).textContent = value; });
+}
+input.addEventListener('input', update);
+document.getElementById('clear').addEventListener('click', () => { input.value = ''; update(); input.focus(); document.getElementById('status').textContent = 'Cleared'; });
+document.getElementById('sample').addEventListener('click', () => { input.value = 'Small tools can make writing easier. Try editing this example!\n\nYour text stays on your device.'; update(); input.focus(); document.getElementById('status').textContent = 'Example loaded'; });
+update();
+</script>
+</body>
+</html>
