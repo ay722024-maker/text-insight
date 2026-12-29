@@ -49,8 +49,8 @@ function update() {
     analyze(input.value).forEach((value, index) => { document.getElementById(ids[index]).textContent = value; });
 }
 input.addEventListener('input', update);
-document.getElementById('clear').addEventListener('click', () => { input.value = ''; update(); input.focus(); document.getElementById('status').textContent = 'Cleared'; });
-document.getElementById('sample').addEventListener('click', () => { input.value = 'Small tools can make writing easier. Try editing this example!\n\nYour text stays on your device.'; update(); input.focus(); document.getElementById('status').textContent = 'Example loaded'; });
+document.getElementById('clear').addEventListener('click', () => { if (input.value && !confirm('Discard current text?')) return; input.value = ''; update(); input.focus(); document.getElementById('status').textContent = 'Cleared'; });
+document.getElementById('sample').addEventListener('click', () => { if (input.value && !confirm('Discard current text?')) return; input.value = 'Small tools can make writing easier. Try editing this example!\n\nYour text stays on your device.'; update(); input.focus(); document.getElementById('status').textContent = 'Example loaded'; });
 update();
 </script>
 </body>
